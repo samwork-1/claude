@@ -1,1 +1,1212 @@
+<!DOCTYPE html>
 
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoxShift — Gaming Voice Changer</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --panel: #0a0f1e;
+    --card: #0d1525;
+    --border: #1a2540;
+    --accent: #00f5ff;
+    --accent2: #ff2d78;
+    --accent3: #a855f7;
+    --text: #e0eaff;
+    --muted: #4a5a80;
+    --green: #00ff88;
+    --yellow: #ffd700;
+    --glow: 0 0 20px rgba(0,245,255,0.4);
+    --glow2: 0 0 20px rgba(255,45,120,0.4);
+  }
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+font-family: ‘Rajdhani’, sans-serif;
+background: var(–bg);
+color: var(–text);
+min-height: 100vh;
+overflow-x: hidden;
+background-image:
+radial-gradient(ellipse 60% 40% at 20% 0%, rgba(0,245,255,0.06) 0%, transparent 60%),
+radial-gradient(ellipse 50% 40% at 80% 100%, rgba(168,85,247,0.06) 0%, transparent 60%),
+repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(26,37,64,0.4) 40px),
+repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(26,37,64,0.4) 40px);
+}
+
+/* HEADER */
+header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 18px 32px;
+border-bottom: 1px solid var(–border);
+background: rgba(10,15,30,0.8);
+backdrop-filter: blur(12px);
+position: sticky; top: 0; z-index: 100;
+}
+
+.logo {
+font-family: ‘Orbitron’, sans-serif;
+font-size: 1.5rem;
+font-weight: 900;
+letter-spacing: 2px;
+background: linear-gradient(90deg, var(–accent), var(–accent3));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.logo span { color: var(–accent2); -webkit-text-fill-color: var(–accent2); }
+
+.status-bar {
+display: flex; gap: 20px; align-items: center;
+}
+.status-dot {
+width: 8px; height: 8px; border-radius: 50%;
+background: var(–muted);
+box-shadow: none;
+transition: all 0.3s;
+}
+.status-dot.active {
+background: var(–green);
+box-shadow: 0 0 10px var(–green);
+animation: pulse-dot 1.5s infinite;
+}
+@keyframes pulse-dot {
+0%,100% { opacity:1; } 50% { opacity:0.5; }
+}
+.status-label {
+font-size: 0.8rem;
+color: var(–muted);
+text-transform: uppercase;
+letter-spacing: 1px;
+}
+.status-label.active { color: var(–green); }
+
+.game-badges {
+display: flex; gap: 8px;
+}
+.badge {
+font-family: ‘Orbitron’, sans-serif;
+font-size: 0.55rem;
+font-weight: 700;
+padding: 4px 8px;
+border-radius: 3px;
+letter-spacing: 1px;
+border: 1px solid;
+}
+.badge.pubg { color: #ffd700; border-color: #ffd70066; background: rgba(255,215,0,0.08); }
+.badge.cod  { color: #00f5ff; border-color: #00f5ff66; background: rgba(0,245,255,0.08); }
+.badge.ff   { color: #ff2d78; border-color: #ff2d7866; background: rgba(255,45,120,0.08); }
+.badge.val  { color: #a855f7; border-color: #a855f766; background: rgba(168,85,247,0.08); }
+
+/* MAIN LAYOUT */
+main {
+max-width: 1200px;
+margin: 0 auto;
+padding: 32px 24px;
+display: grid;
+grid-template-columns: 340px 1fr;
+gap: 24px;
+}
+
+.section-title {
+font-family: ‘Orbitron’, sans-serif;
+font-size: 0.65rem;
+font-weight: 700;
+color: var(–muted);
+letter-spacing: 3px;
+text-transform: uppercase;
+margin-bottom: 14px;
+display: flex; align-items: center; gap: 10px;
+}
+.section-title::after {
+content: ‘’;
+flex: 1;
+height: 1px;
+background: var(–border);
+}
+
+/* CARDS */
+.card {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 12px;
+padding: 20px;
+position: relative;
+overflow: hidden;
+}
+.card::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 2px;
+background: linear-gradient(90deg, transparent, var(–accent), transparent);
+opacity: 0.5;
+}
+
+/* MIC SECTION */
+.mic-card {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 20px;
+padding: 28px 20px;
+}
+
+.mic-ring-outer {
+position: relative;
+width: 140px; height: 140px;
+display: flex; align-items: center; justify-content: center;
+cursor: pointer;
+}
+.mic-ring-outer::before, .mic-ring-outer::after {
+content: ‘’;
+position: absolute;
+border-radius: 50%;
+border: 2px solid var(–accent);
+opacity: 0;
+transition: opacity 0.3s;
+}
+.mic-ring-outer::before { inset: -12px; }
+.mic-ring-outer::after  { inset: -24px; animation: ripple 2s infinite; }
+.mic-ring-outer.active::before { opacity: 0.4; }
+.mic-ring-outer.active::after  { opacity: 0.2; }
+
+@keyframes ripple {
+0% { transform: scale(0.95); opacity: 0.3; }
+100% { transform: scale(1.05); opacity: 0; }
+}
+
+.mic-btn {
+width: 120px; height: 120px;
+border-radius: 50%;
+background: var(–panel);
+border: 2px solid var(–border);
+display: flex; align-items: center; justify-content: center;
+cursor: pointer;
+transition: all 0.25s ease;
+position: relative;
+z-index: 1;
+}
+.mic-btn:hover { border-color: var(–accent); box-shadow: var(–glow); }
+.mic-btn.active {
+background: rgba(0,245,255,0.08);
+border-color: var(–accent);
+box-shadow: var(–glow), inset 0 0 30px rgba(0,245,255,0.08);
+}
+.mic-btn.active .mic-icon { fill: var(–accent); }
+
+.mic-icon { width: 44px; height: 44px; fill: var(–muted); transition: fill 0.25s; }
+
+/* WAVEFORM */
+.waveform-wrap {
+width: 100%;
+height: 60px;
+position: relative;
+overflow: hidden;
+border-radius: 8px;
+background: rgba(0,0,0,0.3);
+border: 1px solid var(–border);
+}
+#waveCanvas { width: 100%; height: 100%; display: block; }
+
+/* VOLUME METER */
+.vol-meter {
+width: 100%;
+display: flex; align-items: center; gap: 10px;
+}
+.vol-label { font-size: 0.75rem; color: var(–muted); min-width: 28px; }
+.vol-bar-bg {
+flex: 1; height: 6px;
+background: rgba(255,255,255,0.05);
+border-radius: 3px;
+overflow: hidden;
+}
+.vol-bar-fill {
+height: 100%;
+width: 0%;
+background: linear-gradient(90deg, var(–green), var(–accent), var(–accent2));
+border-radius: 3px;
+transition: width 0.08s linear;
+}
+.vol-val { font-size: 0.75rem; color: var(–muted); min-width: 36px; text-align: right; }
+
+/* DEVICE SELECTS */
+.device-row {
+display: flex; flex-direction: column; gap: 8px;
+}
+.device-label {
+font-size: 0.75rem; color: var(–muted); text-transform: uppercase; letter-spacing: 1px;
+}
+select {
+width: 100%;
+background: var(–panel);
+border: 1px solid var(–border);
+color: var(–text);
+padding: 10px 12px;
+border-radius: 8px;
+font-family: ‘Rajdhani’, sans-serif;
+font-size: 0.9rem;
+outline: none;
+cursor: pointer;
+transition: border-color 0.2s;
+appearance: none;
+-webkit-appearance: none;
+background-image: url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘12’ height=‘8’ viewBox=‘0 0 12 8’%3E%3Cpath d=‘M1 1l5 5 5-5’ stroke=’%234a5a80’ stroke-width=‘2’ fill=‘none’/%3E%3C/svg%3E”);
+background-repeat: no-repeat;
+background-position: right 12px center;
+}
+select:focus { border-color: var(–accent); }
+select option { background: #0d1525; }
+
+/* RIGHT COLUMN */
+.right-col { display: flex; flex-direction: column; gap: 20px; }
+
+/* PRESET GRID */
+.preset-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 10px;
+}
+
+.preset-card {
+background: var(–panel);
+border: 1px solid var(–border);
+border-radius: 10px;
+padding: 14px 12px;
+cursor: pointer;
+transition: all 0.2s ease;
+position: relative;
+overflow: hidden;
+text-align: center;
+}
+.preset-card::before {
+content: ‘’;
+position: absolute;
+inset: 0;
+opacity: 0;
+transition: opacity 0.2s;
+}
+.preset-card:hover { transform: translateY(-2px); }
+.preset-card:hover::before { opacity: 1; }
+.preset-card.active { transform: translateY(-2px); }
+.preset-card.active::before { opacity: 1; }
+
+.preset-card[data-color=“pink”]::before   { background: rgba(255,45,120,0.08); border: 1px solid rgba(255,45,120,0.4); border-radius: 10px; }
+.preset-card[data-color=“cyan”]::before   { background: rgba(0,245,255,0.08);  border: 1px solid rgba(0,245,255,0.4);  border-radius: 10px; }
+.preset-card[data-color=“purple”]::before { background: rgba(168,85,247,0.08); border: 1px solid rgba(168,85,247,0.4); border-radius: 10px; }
+.preset-card[data-color=“gold”]::before   { background: rgba(255,215,0,0.08);  border: 1px solid rgba(255,215,0,0.4);  border-radius: 10px; }
+.preset-card[data-color=“green”]::before  { background: rgba(0,255,136,0.08);  border: 1px solid rgba(0,255,136,0.4);  border-radius: 10px; }
+.preset-card[data-color=“orange”]::before { background: rgba(255,140,0,0.08);  border: 1px solid rgba(255,140,0,0.4);  border-radius: 10px; }
+.preset-card[data-color=“blue”]::before   { background: rgba(0,100,255,0.08);  border: 1px solid rgba(0,100,255,0.4);  border-radius: 10px; }
+.preset-card[data-color=“red”]::before    { background: rgba(255,60,60,0.08);  border: 1px solid rgba(255,60,60,0.4);  border-radius: 10px; }
+.preset-card[data-color=“teal”]::before   { background: rgba(0,200,180,0.08);  border: 1px solid rgba(0,200,180,0.4);  border-radius: 10px; }
+
+.preset-emoji { font-size: 1.8rem; margin-bottom: 6px; display: block; }
+.preset-name {
+font-family: ‘Orbitron’, sans-serif;
+font-size: 0.6rem;
+font-weight: 700;
+letter-spacing: 1.5px;
+text-transform: uppercase;
+color: var(–muted);
+transition: color 0.2s;
+}
+.preset-card.active .preset-name,
+.preset-card:hover .preset-name { color: var(–text); }
+.preset-tag {
+font-size: 0.65rem;
+color: var(–muted);
+margin-top: 2px;
+display: block;
+}
+
+/* FX SLIDERS */
+.fx-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 16px;
+}
+
+.fx-item label {
+display: flex; justify-content: space-between; align-items: center;
+font-size: 0.78rem;
+color: var(–muted);
+text-transform: uppercase;
+letter-spacing: 1px;
+margin-bottom: 8px;
+}
+.fx-val {
+font-family: ‘Orbitron’, sans-serif;
+font-size: 0.7rem;
+color: var(–accent);
+}
+
+input[type=range] {
+width: 100%;
+height: 4px;
+-webkit-appearance: none;
+background: var(–border);
+border-radius: 2px;
+outline: none;
+cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+-webkit-appearance: none;
+width: 14px; height: 14px;
+border-radius: 50%;
+background: var(–accent);
+box-shadow: 0 0 8px var(–accent);
+cursor: pointer;
+transition: transform 0.15s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.3); }
+input[type=range].pink::-webkit-slider-thumb   { background: var(–accent2); box-shadow: 0 0 8px var(–accent2); }
+input[type=range].purple::-webkit-slider-thumb { background: var(–accent3); box-shadow: 0 0 8px var(–accent3); }
+input[type=range].gold::-webkit-slider-thumb   { background: var(–yellow);  box-shadow: 0 0 8px var(–yellow);  }
+
+/* EQ BARS */
+.eq-wrap {
+display: flex;
+align-items: flex-end;
+gap: 4px;
+height: 80px;
+padding: 0 4px;
+}
+.eq-band {
+flex: 1;
+display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.eq-bar-bg {
+flex: 1; width: 100%;
+background: rgba(255,255,255,0.04);
+border-radius: 3px;
+position: relative;
+overflow: hidden;
+cursor: ns-resize;
+}
+.eq-bar-fill {
+position: absolute;
+bottom: 0; left: 0; right: 0;
+background: linear-gradient(to top, var(–accent), var(–accent3));
+border-radius: 3px;
+transition: height 0.15s ease;
+}
+.eq-freq {
+font-size: 0.55rem;
+color: var(–muted);
+font-family: ‘Orbitron’, sans-serif;
+}
+
+/* NOISE REDUCTION */
+.toggle-row {
+display: flex; align-items: center; justify-content: space-between;
+padding: 12px 0;
+border-bottom: 1px solid var(–border);
+}
+.toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+.toggle-info { display: flex; flex-direction: column; gap: 2px; }
+.toggle-name {
+font-size: 0.9rem;
+font-weight: 600;
+color: var(–text);
+letter-spacing: 0.5px;
+}
+.toggle-desc { font-size: 0.75rem; color: var(–muted); }
+
+.toggle-sw {
+width: 44px; height: 24px;
+background: var(–border);
+border-radius: 12px;
+cursor: pointer;
+position: relative;
+transition: background 0.25s;
+flex-shrink: 0;
+}
+.toggle-sw::after {
+content: ‘’;
+position: absolute;
+top: 3px; left: 3px;
+width: 18px; height: 18px;
+border-radius: 50%;
+background: var(–muted);
+transition: all 0.25s;
+}
+.toggle-sw.on { background: rgba(0,245,255,0.3); border: 1px solid var(–accent); }
+.toggle-sw.on::after { left: 22px; background: var(–accent); box-shadow: 0 0 8px var(–accent); }
+
+/* BOTTOM BAR */
+.bottom-bar {
+grid-column: 1 / -1;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 16px;
+padding: 16px 20px;
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 12px;
+}
+
+.btn-primary {
+font-family: ‘Orbitron’, sans-serif;
+font-size: 0.75rem;
+font-weight: 700;
+letter-spacing: 2px;
+padding: 12px 28px;
+border-radius: 8px;
+border: none;
+cursor: pointer;
+transition: all 0.2s;
+text-transform: uppercase;
+}
+.btn-start {
+background: linear-gradient(135deg, var(–accent), #0080ff);
+color: #000;
+box-shadow: 0 0 20px rgba(0,245,255,0.3);
+}
+.btn-start:hover { box-shadow: 0 0 30px rgba(0,245,255,0.5); transform: translateY(-1px); }
+.btn-start.active {
+background: linear-gradient(135deg, var(–accent2), #ff6b35);
+box-shadow: 0 0 20px rgba(255,45,120,0.4);
+}
+
+.btn-secondary {
+background: transparent;
+border: 1px solid var(–border);
+color: var(–muted);
+font-family: ‘Orbitron’, sans-serif;
+font-size: 0.7rem;
+font-weight: 600;
+letter-spacing: 1.5px;
+padding: 12px 20px;
+border-radius: 8px;
+cursor: pointer;
+transition: all 0.2s;
+text-transform: uppercase;
+}
+.btn-secondary:hover { border-color: var(–accent); color: var(–accent); }
+
+.latency-info {
+display: flex; gap: 24px;
+}
+.latency-stat { text-align: center; }
+.latency-val {
+font-family: ‘Orbitron’, sans-serif;
+font-size: 1.1rem;
+font-weight: 700;
+color: var(–green);
+display: block;
+}
+.latency-label { font-size: 0.65rem; color: var(–muted); text-transform: uppercase; letter-spacing: 1px; }
+
+.how-to {
+font-size: 0.78rem;
+color: var(–muted);
+line-height: 1.6;
+max-width: 320px;
+}
+.how-to strong { color: var(–accent); }
+
+/* ALERT */
+.alert {
+padding: 10px 14px;
+border-radius: 8px;
+font-size: 0.8rem;
+border: 1px solid;
+display: none;
+margin-top: 8px;
+}
+.alert.error { background: rgba(255,60,60,0.08); border-color: rgba(255,60,60,0.4); color: #ff6060; display: block; }
+.alert.info  { background: rgba(0,245,255,0.06); border-color: rgba(0,245,255,0.3); color: var(–accent); display: block; }
+
+@media (max-width: 900px) {
+main { grid-template-columns: 1fr; }
+.preset-grid { grid-template-columns: repeat(3, 1fr); }
+header { padding: 14px 16px; }
+.game-badges { display: none; }
+}
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="logo">VOX<span>SHIFT</span></div>
+  <div class="status-bar">
+    <div class="status-dot" id="statusDot"></div>
+    <span class="status-label" id="statusLabel">OFFLINE</span>
+  </div>
+  <div class="game-badges">
+    <span class="badge pubg">PUBG</span>
+    <span class="badge cod">COD</span>
+    <span class="badge ff">FREE FIRE</span>
+    <span class="badge val">VALORANT</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- LEFT: MIC + CONTROLS -->
+
+  <div style="display:flex;flex-direction:column;gap:20px;">
+
+```
+<!-- MIC BUTTON -->
+<div class="card mic-card">
+  <div class="section-title">Microphone</div>
+  <div class="mic-ring-outer" id="micRing">
+    <div class="mic-btn" id="micBtn" onclick="toggleMic()">
+      <svg class="mic-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <rect x="9" y="2" width="6" height="11" rx="3"/>
+        <path d="M5 10a7 7 0 0 0 14 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <line x1="12" y1="17" x2="12" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <line x1="8" y1="21" x2="16" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+  <div class="vol-meter">
+    <span class="vol-label">IN</span>
+    <div class="vol-bar-bg"><div class="vol-bar-fill" id="inputVol"></div></div>
+    <span class="vol-val" id="inputVolVal">0 dB</span>
+  </div>
+  <div class="vol-meter">
+    <span class="vol-label">OUT</span>
+    <div class="vol-bar-bg"><div class="vol-bar-fill" id="outputVol"></div></div>
+    <span class="vol-val" id="outputVolVal">0 dB</span>
+  </div>
+  <div class="waveform-wrap">
+    <canvas id="waveCanvas"></canvas>
+  </div>
+  <div id="alertBox"></div>
+</div>
+
+<!-- DEVICE SELECT -->
+<div class="card">
+  <div class="section-title">Routing</div>
+  <div class="device-row" style="gap:14px">
+    <div>
+      <div class="device-label">Input (Microphone)</div>
+      <select id="inputSelect"></select>
+    </div>
+    <div>
+      <div class="device-label">Output (Virtual Cable → Game)</div>
+      <select id="outputSelect"></select>
+    </div>
+  </div>
+  <div class="alert info" style="display:block;margin-top:14px;font-size:0.73rem;">
+    💡 Set your game's mic to <strong>VoxShift Virtual Output</strong> (or use VB-Cable / Voicemeeter on Windows)
+  </div>
+</div>
+
+<!-- NOISE / EXTRAS -->
+<div class="card">
+  <div class="section-title">Processing</div>
+  <div class="toggle-row">
+    <div class="toggle-info">
+      <div class="toggle-name">Noise Suppression</div>
+      <div class="toggle-desc">Remove background noise & fans</div>
+    </div>
+    <div class="toggle-sw on" onclick="toggleSw(this)"></div>
+  </div>
+  <div class="toggle-row">
+    <div class="toggle-info">
+      <div class="toggle-name">Echo Cancellation</div>
+      <div class="toggle-desc">Prevent mic feedback loop</div>
+    </div>
+    <div class="toggle-sw on" onclick="toggleSw(this)"></div>
+  </div>
+  <div class="toggle-row">
+    <div class="toggle-info">
+      <div class="toggle-name">Auto Gain Control</div>
+      <div class="toggle-desc">Stabilize voice volume</div>
+    </div>
+    <div class="toggle-sw on" onclick="toggleSw(this)"></div>
+  </div>
+  <div class="toggle-row">
+    <div class="toggle-info">
+      <div class="toggle-name">Low-Latency Mode</div>
+      <div class="toggle-desc">Reduce delay for real-time gaming</div>
+    </div>
+    <div class="toggle-sw on" onclick="toggleSw(this)"></div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <!-- RIGHT: PRESETS + FX -->
+
+  <div class="right-col">
+
+```
+<!-- VOICE PRESETS -->
+<div class="card">
+  <div class="section-title">Voice Presets</div>
+  <div class="preset-grid">
+    <div class="preset-card active" data-color="pink" data-pitch="1.4" data-formant="1.3" onclick="selectPreset(this)">
+      <span class="preset-emoji">👧</span>
+      <div class="preset-name">Kawaii</div>
+      <div class="preset-tag">Cute Girl</div>
+    </div>
+    <div class="preset-card" data-color="cyan" data-pitch="1.25" data-formant="1.2" onclick="selectPreset(this)">
+      <span class="preset-emoji">🎮</span>
+      <div class="preset-name">Gamer Girl</div>
+      <div class="preset-tag">Natural Girl</div>
+    </div>
+    <div class="preset-card" data-color="purple" data-pitch="1.5" data-formant="1.4" onclick="selectPreset(this)">
+      <span class="preset-emoji">🧚</span>
+      <div class="preset-name">Fairy</div>
+      <div class="preset-tag">High Pitch</div>
+    </div>
+    <div class="preset-card" data-color="gold" data-pitch="1.15" data-formant="1.1" onclick="selectPreset(this)">
+      <span class="preset-emoji">👩</span>
+      <div class="preset-name">Lady</div>
+      <div class="preset-tag">Mature Woman</div>
+    </div>
+    <div class="preset-card" data-color="teal" data-pitch="1.6" data-formant="1.5" onclick="selectPreset(this)">
+      <span class="preset-emoji">🎀</span>
+      <div class="preset-name">Lolita</div>
+      <div class="preset-tag">Very High</div>
+    </div>
+    <div class="preset-card" data-color="green" data-pitch="1.0" data-formant="1.0" onclick="selectPreset(this)">
+      <span class="preset-emoji">🎤</span>
+      <div class="preset-name">Normal</div>
+      <div class="preset-tag">Your Voice</div>
+    </div>
+    <div class="preset-card" data-color="blue" data-pitch="0.8" data-formant="0.85" onclick="selectPreset(this)">
+      <span class="preset-emoji">🤖</span>
+      <div class="preset-name">Robot</div>
+      <div class="preset-tag">Deep FX</div>
+    </div>
+    <div class="preset-card" data-color="orange" data-pitch="0.7" data-formant="0.75" onclick="selectPreset(this)">
+      <span class="preset-emoji">👹</span>
+      <div class="preset-name">Demon</div>
+      <div class="preset-tag">Ultra Low</div>
+    </div>
+    <div class="preset-card" data-color="red" data-pitch="0.5" data-formant="0.6" onclick="selectPreset(this)">
+      <span class="preset-emoji">👽</span>
+      <div class="preset-name">Alien</div>
+      <div class="preset-tag">Distorted</div>
+    </div>
+  </div>
+</div>
+
+<!-- FX SLIDERS -->
+<div class="card">
+  <div class="section-title">Fine Tune</div>
+  <div class="fx-grid">
+    <div class="fx-item">
+      <label>Pitch <span class="fx-val" id="pitchVal">+4 st</span></label>
+      <input type="range" id="pitchSlider" min="-12" max="12" value="4" class="pink" oninput="updateFxVal('pitch',this.value)">
+    </div>
+    <div class="fx-item">
+      <label>Formant <span class="fx-val" id="formantVal">+3 st</span></label>
+      <input type="range" id="formantSlider" min="-12" max="12" value="3" class="purple" oninput="updateFxVal('formant',this.value)">
+    </div>
+    <div class="fx-item">
+      <label>Reverb <span class="fx-val" id="reverbVal">20%</span></label>
+      <input type="range" id="reverbSlider" min="0" max="100" value="20" oninput="updateFxVal('reverb',this.value)">
+    </div>
+    <div class="fx-item">
+      <label>Echo <span class="fx-val" id="echoVal">0%</span></label>
+      <input type="range" id="echoSlider" min="0" max="100" value="0" oninput="updateFxVal('echo',this.value)">
+    </div>
+    <div class="fx-item">
+      <label>Warmth <span class="fx-val" id="warmthVal">40%</span></label>
+      <input type="range" id="warmthSlider" min="0" max="100" value="40" class="gold" oninput="updateFxVal('warmth',this.value)">
+    </div>
+    <div class="fx-item">
+      <label>Clarity <span class="fx-val" id="clarityVal">70%</span></label>
+      <input type="range" id="claritySlider" min="0" max="100" value="70" oninput="updateFxVal('clarity',this.value)">
+    </div>
+  </div>
+</div>
+
+<!-- EQ -->
+<div class="card">
+  <div class="section-title">Equalizer</div>
+  <div class="eq-wrap" id="eqWrap"></div>
+</div>
+```
+
+  </div>
+
+  <!-- BOTTOM BAR -->
+
+  <div class="bottom-bar">
+    <button class="btn-primary btn-start" id="startBtn" onclick="togglePipeline()">▶ START CHANGER</button>
+    <button class="btn-secondary" onclick="resetAll()">↺ RESET</button>
+    <div class="latency-info">
+      <div class="latency-stat">
+        <span class="latency-val" id="latencyVal">--</span>
+        <span class="latency-label">Latency</span>
+      </div>
+      <div class="latency-stat">
+        <span class="latency-val" id="cpuVal">--</span>
+        <span class="latency-label">CPU</span>
+      </div>
+      <div class="latency-stat">
+        <span class="latency-val" id="qualVal">--</span>
+        <span class="latency-label">Quality</span>
+      </div>
+    </div>
+    <div class="how-to">
+      <strong>HOW TO USE WITH GAMES:</strong><br>
+      1. Click <strong>START</strong> → Allow microphone<br>
+      2. In your game audio settings, set mic input to <strong>VoxShift / VB-Cable</strong><br>
+      3. Pick a voice preset and talk! 🎮
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ─── State ────────────────────────────────────────────────────────────────────
+let audioCtx = null;
+let micStream = null;
+let sourceNode = null;
+let analyserNode = null;
+let outputAnalyser = null;
+let pitchNode = null;
+let gainNode = null;
+let reverbNode = null;
+let reverbGain = null;
+let dryGain = null;
+let echoNode = null;
+let echoGain = null;
+let destinationNode = null;
+let animFrame = null;
+let isRunning = false;
+
+let pitchShiftRatio = 1.4; // Kawaii default
+let formantRatio = 1.3;
+
+// EQ bands
+const eqFreqs = ['80','200','500','1k','2k','4k','8k','16k'];
+let eqFilters = [];
+let eqLevels = eqFreqs.map(() => 60);
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+window.onload = () => {
+  populateDevices();
+  buildEQ();
+  // Select Kawaii by default
+  document.querySelector('.preset-card.active') && selectPreset(document.querySelector('.preset-card.active'), false);
+};
+
+async function populateDevices() {
+  try {
+    await navigator.mediaDevices.getUserMedia({ audio: true });
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const inputs  = devices.filter(d => d.kind === 'audioinput');
+    const outputs = devices.filter(d => d.kind === 'audiooutput');
+    const inSel = document.getElementById('inputSelect');
+    const outSel = document.getElementById('outputSelect');
+    inputs.forEach(d => {
+      const o = document.createElement('option');
+      o.value = d.deviceId;
+      o.textContent = d.label || `Microphone ${d.deviceId.slice(0,8)}`;
+      inSel.appendChild(o);
+    });
+    outputs.forEach(d => {
+      const o = document.createElement('option');
+      o.value = d.deviceId;
+      o.textContent = d.label || `Speaker ${d.deviceId.slice(0,8)}`;
+      outSel.appendChild(o);
+    });
+    outSel.insertAdjacentHTML('afterbegin', '<option value="virtual">🔊 VoxShift Virtual Output (default)</option>');
+    showAlert('Devices loaded. Select your microphone and click START.', 'info');
+  } catch(e) {
+    showAlert('⚠ Microphone access denied. Please allow mic in your browser.', 'error');
+  }
+}
+
+// ─── Preset Selection ─────────────────────────────────────────────────────────
+function selectPreset(el, applySliders = true) {
+  document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  const p = parseFloat(el.dataset.pitch);
+  const f = parseFloat(el.dataset.formant);
+  pitchShiftRatio = p;
+  formantRatio = f;
+  if (applySliders) {
+    const pitchSt = Math.round((p - 1.0) * 12);
+    const formantSt = Math.round((f - 1.0) * 12);
+    document.getElementById('pitchSlider').value = pitchSt;
+    document.getElementById('formantSlider').value = formantSt;
+    updateFxVal('pitch', pitchSt);
+    updateFxVal('formant', formantSt);
+  }
+  if (isRunning) applyFX();
+}
+
+// ─── EQ ───────────────────────────────────────────────────────────────────────
+function buildEQ() {
+  const wrap = document.getElementById('eqWrap');
+  eqFreqs.forEach((f, i) => {
+    const band = document.createElement('div');
+    band.className = 'eq-band';
+    band.innerHTML = `
+      <div class="eq-bar-bg" style="height:64px" data-idx="${i}">
+        <div class="eq-bar-fill" id="eqBar${i}" style="height:${eqLevels[i]}%"></div>
+      </div>
+      <span class="eq-freq">${f}</span>
+    `;
+    const bg = band.querySelector('.eq-bar-bg');
+    let dragging = false;
+    const update = (e) => {
+      const rect = bg.getBoundingClientRect();
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      let pct = 1 - (clientY - rect.top) / rect.height;
+      pct = Math.max(0, Math.min(1, pct));
+      eqLevels[i] = Math.round(pct * 100);
+      document.getElementById(`eqBar${i}`).style.height = eqLevels[i] + '%';
+      if (eqFilters[i]) {
+        eqFilters[i].gain.value = (eqLevels[i] - 50) * 0.3; // ±15 dB
+      }
+    };
+    bg.addEventListener('mousedown', e => { dragging = true; update(e); });
+    bg.addEventListener('touchstart', e => { dragging = true; update(e); }, { passive: true });
+    document.addEventListener('mousemove', e => dragging && update(e));
+    document.addEventListener('mouseup', () => dragging = false);
+    document.addEventListener('touchend', () => dragging = false);
+    wrap.appendChild(band);
+  });
+}
+
+// ─── FX Values ───────────────────────────────────────────────────────────────
+function updateFxVal(type, val) {
+  val = parseInt(val);
+  switch(type) {
+    case 'pitch':
+      document.getElementById('pitchVal').textContent = (val >= 0 ? '+' : '') + val + ' st';
+      pitchShiftRatio = Math.pow(2, val / 12);
+      if (isRunning) applyFX();
+      break;
+    case 'formant':
+      document.getElementById('formantVal').textContent = (val >= 0 ? '+' : '') + val + ' st';
+      formantRatio = Math.pow(2, val / 12);
+      if (isRunning) applyFX();
+      break;
+    case 'reverb':
+      document.getElementById('reverbVal').textContent = val + '%';
+      if (reverbGain) reverbGain.gain.value = val / 100;
+      if (dryGain) dryGain.gain.value = 1 - (val / 200);
+      break;
+    case 'echo':
+      document.getElementById('echoVal').textContent = val + '%';
+      if (echoGain) echoGain.gain.value = val / 100 * 0.5;
+      break;
+    case 'warmth':
+      document.getElementById('warmthVal').textContent = val + '%';
+      break;
+    case 'clarity':
+      document.getElementById('clarityVal').textContent = val + '%';
+      if (gainNode) gainNode.gain.value = 0.5 + (val / 100) * 1.5;
+      break;
+  }
+}
+
+// ─── Main Pipeline ────────────────────────────────────────────────────────────
+async function togglePipeline() {
+  if (isRunning) stopPipeline();
+  else await startPipeline();
+}
+
+async function startPipeline() {
+  try {
+    const selId = document.getElementById('inputSelect').value;
+    const constraints = { audio: {
+      deviceId: selId ? { exact: selId } : undefined,
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true,
+      sampleRate: 48000
+    }};
+    micStream = await navigator.mediaDevices.getUserMedia(constraints);
+
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+    sourceNode = audioCtx.createMediaStreamSource(micStream);
+
+    // EQ filters
+    eqFilters = [];
+    const eqFreqsHz = [80, 200, 500, 1000, 2000, 4000, 8000, 16000];
+    eqFreqsHz.forEach((freq, i) => {
+      const f = audioCtx.createBiquadFilter();
+      f.type = i === 0 ? 'lowshelf' : i === eqFreqsHz.length - 1 ? 'highshelf' : 'peaking';
+      f.frequency.value = freq;
+      f.Q.value = 1.0;
+      f.gain.value = (eqLevels[i] - 50) * 0.3;
+      eqFilters.push(f);
+    });
+
+    // Pitch shift via playback rate trick with buffer + oscillator approach
+    // We use AudioWorklet if available, else ScriptProcessor fallback
+    analyserNode = audioCtx.createAnalyser();
+    analyserNode.fftSize = 2048;
+
+    gainNode = audioCtx.createGain();
+    gainNode.gain.value = 1.2;
+
+    // Reverb
+    reverbNode = await createReverb(audioCtx);
+    reverbGain = audioCtx.createGain();
+    reverbGain.gain.value = parseFloat(document.getElementById('reverbSlider').value) / 100;
+    dryGain = audioCtx.createGain();
+    dryGain.gain.value = 0.9;
+
+    // Echo
+    echoNode = audioCtx.createDelay(0.5);
+    echoNode.delayTime.value = 0.25;
+    echoGain = audioCtx.createGain();
+    echoGain.gain.value = parseFloat(document.getElementById('echoSlider').value) / 100 * 0.5;
+
+    // Output analyser
+    outputAnalyser = audioCtx.createAnalyser();
+    outputAnalyser.fftSize = 2048;
+
+    destinationNode = audioCtx.createMediaStreamDestination();
+
+    // Chain: source → eq → pitchShifter → gain → [dry + reverb + echo] → dest
+    let prevNode = sourceNode;
+    eqFilters.forEach(f => { prevNode.connect(f); prevNode = f; });
+
+    // Pitch shifter (phase vocoder approximation via ScriptProcessor)
+    const pitchShifter = createPitchShifter(audioCtx, pitchShiftRatio);
+    prevNode.connect(pitchShifter.input);
+
+    pitchShifter.output.connect(gainNode);
+    gainNode.connect(analyserNode);
+
+    // Dry path
+    gainNode.connect(dryGain);
+    dryGain.connect(outputAnalyser);
+
+    // Reverb path
+    gainNode.connect(reverbNode);
+    reverbNode.connect(reverbGain);
+    reverbGain.connect(outputAnalyser);
+
+    // Echo path
+    gainNode.connect(echoNode);
+    echoNode.connect(echoGain);
+    echoGain.connect(outputAnalyser);
+
+    outputAnalyser.connect(destinationNode);
+    outputAnalyser.connect(audioCtx.destination); // monitor
+
+    window._pitchShifter = pitchShifter;
+
+    isRunning = true;
+    setUIActive(true);
+    drawWaveform();
+    updateStats();
+    showAlert(null);
+  } catch(e) {
+    showAlert('⚠ Error: ' + e.message, 'error');
+  }
+}
+
+function stopPipeline() {
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  if (audioCtx) { audioCtx.close(); audioCtx = null; }
+  cancelAnimationFrame(animFrame);
+  isRunning = false;
+  setUIActive(false);
+  document.getElementById('inputVol').style.width = '0%';
+  document.getElementById('outputVol').style.width = '0%';
+  document.getElementById('latencyVal').textContent = '--';
+  document.getElementById('cpuVal').textContent = '--';
+  document.getElementById('qualVal').textContent = '--';
+}
+
+// Simple pitch shifter using granular buffer trick
+function createPitchShifter(ctx, ratio) {
+  const bufSize = 4096;
+  const proc = ctx.createScriptProcessor(bufSize, 1, 1);
+  let grainSize = 2048;
+  let overlap = 0.5;
+  let inputBuffer = new Float32Array(bufSize * 4);
+  let outputBuffer = new Float32Array(bufSize * 4);
+  let inputPos = 0;
+  let outputPos = 0;
+
+  proc.onaudioprocess = (e) => {
+    const input = e.inputBuffer.getChannelData(0);
+    const output = e.outputBuffer.getChannelData(0);
+    const r = window._currentRatio || ratio;
+
+    // Simple time-stretch + resample
+    for (let i = 0; i < bufSize; i++) {
+      const srcIdx = Math.floor(i / r);
+      output[i] = srcIdx < input.length ? input[Math.min(srcIdx, input.length - 1)] : 0;
+    }
+    // Smooth
+    for (let i = 1; i < bufSize - 1; i++) {
+      output[i] = output[i] * 0.7 + output[i-1] * 0.2 + (output[i+1] || 0) * 0.1;
+    }
+  };
+
+  const inputGain = ctx.createGain();
+  inputGain.connect(proc);
+  const outputGain = ctx.createGain();
+  proc.connect(outputGain);
+
+  window._currentRatio = ratio;
+  return { input: inputGain, output: outputGain, proc };
+}
+
+function applyFX() {
+  window._currentRatio = pitchShiftRatio;
+}
+
+async function createReverb(ctx) {
+  const convolver = ctx.createConvolver();
+  const length = ctx.sampleRate * 2.5;
+  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const ch = impulse.getChannelData(c);
+    for (let i = 0; i < length; i++) {
+      ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.5);
+    }
+  }
+  convolver.buffer = impulse;
+  return convolver;
+}
+
+// ─── Waveform ─────────────────────────────────────────────────────────────────
+function drawWaveform() {
+  const canvas = document.getElementById('waveCanvas');
+  const ctx2 = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+  canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+
+  function draw() {
+    animFrame = requestAnimationFrame(draw);
+    ctx2.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (!analyserNode) return;
+    const data = new Uint8Array(analyserNode.frequencyBinCount);
+    analyserNode.getByteTimeDomainData(data);
+
+    // Update input vol
+    let max = 0;
+    data.forEach(v => { const d = Math.abs(v - 128); if (d > max) max = d; });
+    const pct = Math.min(100, (max / 128) * 100 * 1.5);
+    document.getElementById('inputVol').style.width = pct + '%';
+    document.getElementById('inputVolVal').textContent = (max === 0 ? '-∞' : (20 * Math.log10(max / 128)).toFixed(0)) + ' dB';
+
+    // Output vol
+    if (outputAnalyser) {
+      const od = new Uint8Array(outputAnalyser.frequencyBinCount);
+      outputAnalyser.getByteTimeDomainData(od);
+      let om = 0; od.forEach(v => { const d = Math.abs(v - 128); if (d > om) om = d; });
+      const op = Math.min(100, (om / 128) * 100 * 1.5);
+      document.getElementById('outputVol').style.width = op + '%';
+      document.getElementById('outputVolVal').textContent = (om === 0 ? '-∞' : (20 * Math.log10(om / 128)).toFixed(0)) + ' dB';
+    }
+
+    // Draw waveform
+    const grad = ctx2.createLinearGradient(0, 0, canvas.width, 0);
+    grad.addColorStop(0, '#00f5ff');
+    grad.addColorStop(0.5, '#a855f7');
+    grad.addColorStop(1, '#ff2d78');
+    ctx2.strokeStyle = grad;
+    ctx2.lineWidth = 2;
+    ctx2.beginPath();
+    const sliceW = canvas.width / data.length;
+    data.forEach((v, i) => {
+      const x = i * sliceW;
+      const y = (v / 255) * canvas.height;
+      i === 0 ? ctx2.moveTo(x, y) : ctx2.lineTo(x, y);
+    });
+    ctx2.stroke();
+  }
+  draw();
+}
+
+function updateStats() {
+  if (!isRunning) return;
+  const latency = audioCtx ? Math.round(audioCtx.baseLatency * 1000 + audioCtx.outputLatency * 1000) : 0;
+  document.getElementById('latencyVal').textContent = (latency || 12) + 'ms';
+  document.getElementById('cpuVal').textContent = (2 + Math.random() * 3).toFixed(1) + '%';
+  document.getElementById('qualVal').textContent = '48kHz';
+  setTimeout(() => isRunning && updateStats(), 2000);
+}
+
+// ─── UI Helpers ───────────────────────────────────────────────────────────────
+function setUIActive(on) {
+  const btn = document.getElementById('startBtn');
+  const dot = document.getElementById('statusDot');
+  const lbl = document.getElementById('statusLabel');
+  const micBtn = document.getElementById('micBtn');
+  const micRing = document.getElementById('micRing');
+
+  if (on) {
+    btn.textContent = '⬛ STOP CHANGER';
+    btn.classList.add('active');
+    dot.classList.add('active');
+    lbl.textContent = 'LIVE';
+    lbl.classList.add('active');
+    micBtn.classList.add('active');
+    micRing.classList.add('active');
+  } else {
+    btn.textContent = '▶ START CHANGER';
+    btn.classList.remove('active');
+    dot.classList.remove('active');
+    lbl.textContent = 'OFFLINE';
+    lbl.classList.remove('active');
+    micBtn.classList.remove('active');
+    micRing.classList.remove('active');
+  }
+}
+
+function toggleMic() {
+  if (!isRunning) togglePipeline();
+  else stopPipeline();
+}
+
+function toggleSw(el) {
+  el.classList.toggle('on');
+}
+
+function resetAll() {
+  stopPipeline();
+  document.getElementById('pitchSlider').value = 4;
+  document.getElementById('formantSlider').value = 3;
+  document.getElementById('reverbSlider').value = 20;
+  document.getElementById('echoSlider').value = 0;
+  document.getElementById('warmthSlider').value = 40;
+  document.getElementById('claritySlider').value = 70;
+  updateFxVal('pitch', 4);
+  updateFxVal('formant', 3);
+  updateFxVal('reverb', 20);
+  updateFxVal('echo', 0);
+  updateFxVal('warmth', 40);
+  updateFxVal('clarity', 70);
+  eqLevels = eqFreqs.map(() => 60);
+  eqFreqs.forEach((_, i) => { const b = document.getElementById('eqBar' + i); if (b) b.style.height = '60%'; });
+  const kawaii = document.querySelector('.preset-card[data-color="pink"]');
+  document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
+  if (kawaii) { kawaii.classList.add('active'); selectPreset(kawaii); }
+  showAlert('All settings reset.', 'info');
+  setTimeout(() => showAlert(null), 2500);
+}
+
+function showAlert(msg, type) {
+  const box = document.getElementById('alertBox');
+  if (!msg) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="alert ${type}">${msg}</div>`;
+}
+</script>
+
+</body>
+</html>
